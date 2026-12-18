@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}MWMProductions - Editor{% endblock %}
+{% block content %}
+<div class="row g-3">
+
+  <!-- Sidebar: thumbnails -->
+  <div class="col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Photos ({{ photos|length }})</span>
+        <a href="{{ url_for('reset') }}" class="btn btn-sm btn-outline-secondary">Start over</a>
+      </div>
+      <div class="card-body p-2 thumb-grid" id="thumbGrid" style="max-height: 75vh; overflow-y: auto;">
+        {% for p in photos %}
+        <div class="thumb-item" data-filename="{{ p }}">
+          <img src="{{ url_for('serve_photo', filename=p) }}" alt="{{ p }}">
+          <div class="thumb-caption text-truncate">{{ p }}</div>
+          <span class="badge-custom d-none">Custom</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Main preview -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Preview: <span id="activeFilename">{{ photos[0] }}</span></span>
+        <span id="customBadge" class="badge bg-warning text-dark d-none">Custom position</span>
+      </div>
+      <div class="card-body">
+        <div id="previewStage" class="preview-stage">
+          <img id="previewPhoto" src="{{ url_for('serve_photo', filename=photos[0]) }}" alt="preview">
+          <div id="vignetteOverlay" class="vignette-overlay"></div>
+          <div id="wmHandle" class="wm-handle">
+            <img id="wmImage" src="{{ watermark_url }}" alt="watermark" draggable="false">
+            <div class="resize-handle" id="resizeHandle" title="Drag to resize"></div>
+          </div>
+        </div>
+        <p class="text-muted small mt-2 mb-0">Drag the watermark to reposition it. Drag the corner handle to resize. Changes save automatically for the selected photo.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="col-lg-3">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header fw-semibold">Adjust watermark</div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label d-flex justify-content-between">Size <span id="sizeVal" class="text-muted"></span></label>
+          <input type="range" class="form-range" id="sizeRange" min="2" max="100" step="1">
+        </div>
+        <div class="mb-3">
+          <label class="form-label d-flex justify-content-between">Horizontal position <span id="xVal" class="text-muted"></span></label>
+          <input type="range" class="form-range" id="xRange" min="0" max="100" step="1">
+        </div>
+        <div class="mb-3">
+          <label class="form-label d-flex justify-content-between">Vertical position <span id="yVal" class="text-muted"></span></label>
+          <input type="range" class="form-range" id="yRange" min="0" max="100" step="1">
+        </div>
+        <div class="mb-3">
+          <label class="form-label d-flex justify-content-between">Opacity <span id="opacityVal" class="text-muted"></span></label>
+          <input type="range" class="form-range" id="opacityRange" min="0" max="100" step="1">
+        </div>
+        <hr>
+        <div class="mb-3">
+          <label class="form-label d-flex justify-content-between">Vignette <span id="vignetteVal" class="text-muted"></span></label>
+          <input type="range" class="form-range" id="vignetteRange" min="0" max="100" step="1">
+          <div class="form-text">Darkens the photo's edges. Never affects the watermark itself.</div>
+        </div>
+
+        <div class="d-grid gap-2 mt-4">
+          <button id="applyAllBtn" class="btn btn-primary">Apply to all photos</button>
+          <button id="resetPhotoBtn" class="btn btn-outline-secondary">Reset this photo to default</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header fw-semibold">Export</div>
+      <div class="card-body">
+        <p class="small text-muted">Exports every photo at its original resolution and quality with the watermark applied.</p>
+        <form id="exportForm" action="{{ url_for('export') }}" method="post">
+          <button type="submit" class="btn btn-success w-100" id="exportBtn">
+            Export all as ZIP
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.MWM_PHOTOS = {{ photos|tojson }};
+  window.MWM_SETTINGS = {{ settings_json|safe }};
+  window.MWM_DEFAULT_SETTINGS = {{ default_settings|tojson }};
+  window.MWM_PHOTO_URL_BASE = "{{ url_for('serve_photo', filename='') }}";
+</script>
+<script src="{{ url_for('static', filename='js/editor.js') }}"></script>
+{% endblock %}

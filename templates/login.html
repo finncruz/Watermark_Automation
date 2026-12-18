@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}MWMProductions - Login{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+  <div class="col-md-5 col-lg-4">
+    <div class="card shadow-sm upload-card">
+      <div class="card-body p-4 p-md-5">
+        <h1 class="h4 mb-1 text-center">Sign in</h1>
+        <p class="text-muted text-center mb-4 small">MWMProductions Bulk Watermarking</p>
+        
+        {% if timed_out %}
+        <div class="alert alert-warning py-2">You were signed out after 1 hour of inactivity.</div>
+        {% endif %}
+        {% if error %}
+        <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('login') }}">
+          <input type="hidden" name="next" value="{{ next }}">
+          <div class="mb-3">
+            <label for="password" class="form-label fw-semibold">Password</label>
+            <input type="password" class="form-control" id="password" name="password"
+                   autocomplete="current-password" autofocus required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Enter</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
